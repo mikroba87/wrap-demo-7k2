@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DL autostyling — Auto folije Banja Luka</title>
+<meta name="claude:search" content="Moderna prezentacija auto-folija i car wrap studija DL autostyling iz Banje Luke. Pravi 3D automobil u pregledaču: dok se skroluje, folija se lijepi na vozilo, a posjetilac bira model, boju i finiš. Sadrži odvojene usluge presvlačenja vozila i zatamnjivanja stakala, galeriju radova i kontakt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0c;--fg:#f2f2ee;--mut:#a3a39d;--line:#26262a;--acc:#e3222d}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:400 17px/1.6 Inter,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.logo{font-family:'Space Grotesk',sans-serif;letter-spacing:-.02em;line-height:1.02}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.over{position:relative;z-index:2;background:var(--bg)}
+section{padding:120px 0}
+nav{position:fixed;inset:0 0 auto;z-index:20;backdrop-filter:blur(14px);background:#0b0b0cb3;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:108px}
+.logo{font-weight:700;font-size:22px;letter-spacing:.04em}.logo b{color:var(--acc)}
+nav ul{display:flex;gap:32px;list-style:none;font-size:15px;color:var(--mut)}
+nav ul a:hover{color:var(--fg)}
+.btn{display:inline-block;background:var(--acc);color:#fff;font:700 15px 'Space Grotesk';padding:14px 26px;border-radius:999px;border:0;cursor:pointer;transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 30px #d4ff3a40}
+.btn.ghost{background:none;color:var(--fg);border:1px solid #3a3a3f}
+.btn.ghost:hover{border-color:var(--fg);box-shadow:none}
+/* 3D stage */
+#stage{height:560vh;position:relative;z-index:1}
+.beat{position:fixed;left:max(24px,calc(50% - 576px));bottom:12vh;max-width:520px;z-index:3;opacity:0;pointer-events:none;will-change:opacity,transform}
+.beat h1,.beat h2{font-size:clamp(40px,7vw,104px);text-transform:uppercase;margin-bottom:0}
+.beat h2{font-size:clamp(34px,5vw,64px)}
+.beat p{color:var(--mut);margin:20px 0 28px;max-width:440px}
+.beat .n{color:var(--acc);font:500 14px 'Space Grotesk';letter-spacing:.16em;display:block;margin-bottom:14px}
+.beat h1 em,.beat h2 em{font-style:normal;color:var(--acc)}
+#b0{top:19vh;bottom:auto;max-width:760px}
+#b0 .cta{display:flex;gap:14px;flex-wrap:wrap}
+.beat.right{left:auto;right:max(24px,calc(50% - 576px));text-align:right}
+.beat.right p{margin-left:auto}
+.hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;font:500 13px 'Space Grotesk';letter-spacing:.16em;color:var(--mut);text-transform:uppercase;pointer-events:none}
+.hint::after{content:"";display:block;width:1px;height:34px;background:var(--acc);margin:10px auto 0;animation:drip 1.8s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+#load{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:var(--bg);font:700 18px 'Space Grotesk';letter-spacing:.2em;color:var(--acc);transition:opacity .8s}
+/* configurator */
+#cfg{height:100vh;margin-top:-100vh;position:relative;z-index:1;display:flex;align-items:flex-end;padding:0 24px 40px}
+.panel{margin:0 auto;width:100%;max-width:980px;background:#0f0f11ee;border:1px solid var(--line);border-radius:22px;padding:26px 28px;display:grid;gap:22px;backdrop-filter:blur(10px)}
+.chip.cd{margin-left:14px}
+.panel .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.panel label{font:500 12px 'Space Grotesk';letter-spacing:.16em;text-transform:uppercase;color:var(--mut);width:90px;flex:none}
+.chip{background:none;border:1px solid #3a3a3f;color:var(--fg);padding:9px 16px;border-radius:999px;font:500 14px Inter;cursor:pointer;transition:.25s}
+.chip:hover{border-color:var(--fg)}
+.chip[aria-pressed=true]{background:var(--fg);color:#0b0b0c;border-color:var(--fg)}
+.sw{width:38px;height:38px;border-radius:50%;border:2px solid transparent;outline:2px solid var(--line);outline-offset:3px;cursor:pointer;background:var(--c);transition:transform .25s,outline-color .25s}
+.sw:hover{transform:scale(1.15)}
+.sw[aria-pressed=true]{outline-color:var(--fg)}
+.sw.orig{background:conic-gradient(#888,#222,#888)}
+#cname{margin-left:8px;color:var(--mut);font:500 14px 'Space Grotesk'}
+.drag{position:absolute;top:96px;left:0;right:0;text-align:center;color:var(--mut);font-size:14px;pointer-events:none}
+/* content */
+.tag{color:var(--acc);font:500 14px 'Space Grotesk';letter-spacing:.16em;text-transform:uppercase;margin-bottom:18px;display:block}
+h2.big{font-size:clamp(36px,5vw,68px);margin-bottom:56px;max-width:760px}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.on{opacity:1;transform:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.card{background:var(--bg);padding:40px 34px;transition:background .35s;position:relative;overflow:hidden}
+.card:hover{background:#131316}
+.card::before{content:"";position:absolute;left:0;top:0;height:3px;width:0;background:var(--acc);transition:width .5s}
+.card:hover::before{width:100%}
+.card small{color:var(--mut);font:500 14px 'Space Grotesk'}
+.card h3{font-size:28px;margin:48px 0 12px}.card p{color:var(--mut);font-size:15.5px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:40px;counter-reset:s}
+.step{border-top:1px solid var(--line);padding-top:24px;counter-increment:s}
+.step::before{content:"0" counter(s);font:700 56px 'Space Grotesk';color:var(--acc)}
+.step h3{font-size:24px;margin:14px 0 8px}.step p{color:var(--mut);font-size:15.5px}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.ph{aspect-ratio:4/3;border-radius:18px;border:1px dashed #3a3a3f;display:grid;place-items:center;color:var(--mut);font-size:14px;transition:transform .5s,border-color .3s;background:repeating-linear-gradient(135deg,#0f0f11 0 14px,#121215 14px 28px)}
+.ph:hover{transform:scale(1.03) rotate(-.6deg);border-color:var(--acc)}
+.info p{color:var(--mut);margin-bottom:6px}.info strong{color:var(--fg);font-weight:500}
+.alt{background:#101012;border-block:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding:32px 0;color:var(--mut);font-size:14px}
+@media(max-width:820px){nav ul{display:none}section{padding:72px 0}
+ nav .wrap{height:72px}nav .logo img{height:58px}.herologo{height:70px;margin-bottom:6px}.logo .wm{display:none}.herowm{font-size:20px;margin-bottom:12px}.btn{padding:10px 16px;font-size:14px}
+ .beat,.beat.right{left:20px;right:20px;max-width:none;text-align:left;bottom:8vh}.beat.right p,.beat.right .arr{margin-left:0}
+ #b0{top:100px;bottom:auto}.beat h1{font-size:clamp(38px,11vw,60px)}.beat h2{font-size:clamp(30px,9vw,44px)}.beat p{margin:12px 0 18px;font-size:15px}
+ #b0 .cta{gap:10px}
+ #cfg .cfgh{top:84px;left:20px;font-size:clamp(30px,9vw,44px)}
+ #cfg{padding:0 12px 16px;touch-action:pan-y}.panel{padding:18px 16px;gap:14px;border-radius:18px}.panel label{width:100%}.panel .row{gap:8px}.chip{padding:9px 14px}.chip.cd{margin-left:0}
+ .sw{width:36px;height:36px}#cname{margin-left:0;width:100%}
+ .pane{padding:28px 22px}.wrap{padding:0 20px}h2.big{margin-bottom:32px}.brands{font-size:16px;gap:8px 18px}
+ .tabs .chip{flex:1;text-align:center}.gal{gap:12px}
+ footer{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+.logo img{height:88px;width:auto;display:block}
+.herologo{height:100px;width:auto;display:block;margin:0 0 8px -4px}
+.logo{display:flex;align-items:center;gap:16px}
+.wm{font:700 22px 'Space Grotesk';letter-spacing:.14em;white-space:nowrap}.wm b{color:var(--acc);font-weight:700}
+.herowm{font-size:clamp(20px,2.2vw,30px);margin:0 0 18px}
+.cfgh{position:absolute;top:140px;left:max(24px,calc(50% - 576px));font-size:clamp(34px,5vw,64px);text-transform:uppercase;pointer-events:none}.cfgh em{font-style:normal;color:var(--acc)}
+.beat .arr{display:block;margin-top:6px;animation:bob 1.6s ease-in-out infinite}.beat.right .arr{margin-left:auto}
+@keyframes bob{50%{transform:translateY(8px)}}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.pane{border:1px solid var(--line);border-radius:24px;padding:44px 38px;background:#0f0f11;transition:border-color .4s}
+.pane:hover{border-color:var(--acc)}
+.pane small{color:var(--mut);font:500 14px 'Space Grotesk'}
+.pane h3{font-size:clamp(30px,3.4vw,44px);margin:36px 0 14px}
+.pane p{color:var(--mut);max-width:460px}
+.pane ul{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:12px;color:var(--fg);font-size:15.5px}
+.pane li::before{content:"";display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:12px}
+.brands{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:48px;color:#6d6d72;font:700 20px 'Space Grotesk';text-transform:uppercase}
+.tabs{display:flex;gap:10px;margin-bottom:32px;flex-wrap:wrap}
+.gal figure{margin:0;position:relative;overflow:hidden;border-radius:18px;aspect-ratio:4/3;background:#111114}
+.gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s}
+.gal figure:hover img{transform:scale(1.06)}
+.gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 14px;font-size:14px;background:linear-gradient(transparent,#000d)}
+.info a{color:var(--fg);border-bottom:1px solid var(--acc)}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl" aria-label="3D prikaz automobila"></canvas>
+<div id="load">UČITAVANJE…</div>
+<nav><div class="wrap"><a class="logo" href="#top" aria-label="DL autostyling"><img src="dl/logo-novi.png" alt="DL autostyling"></a>
+<ul><li><a href="#cfg">Isprobaj boju</a></li><li><a href="#usluge">Usluge</a></li><li><a href="#proces">Proces</a></li><li><a href="#radovi">Radovi</a></li></ul>
+<a class="btn" href="#kontakt">Zatraži ponudu</a></div></nav>
+
+<div id="top"></div>
+<div class="beat" id="b0"><h1>Promeni boju.<br><em>Zadrži karakter.</em></h1><p>DL autostyling, Banja Luka: presvlačenje vozila folijom i zatamnjivanje stakala. Najkvalitetnije folije, garancija i atest.</p><div class="cta"><a class="btn" href="#kontakt">Zatraži ponudu</a><a class="btn ghost" href="#cfg">Isprobaj boju</a></div></div>
+<div class="beat right" id="b1"><span class="n">01</span><h2>Potpuni <em>wrap</em></h2><p>Mat, saten, sjaj, metalik. Kompletna promena izgleda uz zaštitu originalnog laka ispod folije.</p></div>
+<div class="beat" id="b2"><span class="n">02</span><h2>Zatamnjivanje <em>stakala</em></h2><p>Sertifikovane folije sa atestom i garancijom. 100% UV zaštita i manje toplote u kabini.</p></div>
+<div class="beat right" id="b3"><span class="n">03</span><h2>Svaki <em>detalj</em></h2><p>Rubovi, uglovi i udubljenja. Delovi se skidaju gde treba, da folija ne ostavlja tragove.</p></div>
+<div class="beat" id="b4"><span class="n">04</span><h2>Chrome <em>delete</em></h2><p>Hrom lajsne i okviri stakala u crno: brza promena koja se odmah vidi.</p></div>
+<div class="hint" id="hint">Skroluj</div>
+<div id="stage"></div>
+
+<section id="cfg"><h2 class="cfgh">Isprobaj <em>svoju</em> boju.</h2>
+<div class="panel" role="group" aria-label="Izbor modela, boje i finiša">
+<div class="row"><label>Model</label><span id="models" class="row"></span></div>
+<div class="row"><label>Boja</label><span id="sws" class="row"></span><span id="cname"></span></div>
+<div class="row"><label>Finiš</label><span id="fins" class="row"></span></div>
+</div></section>
+
+<div class="over">
+<section id="usluge"><div class="wrap">
+<span class="tag rv">Usluge</span><h2 class="big rv">Presvlačenje i zatamnjivanje.</h2>
+<div class="split">
+<div class="pane rv" id="presvlacenje"><small>01</small><h3>Presvlačenje vozila</h3><p>Car wrap je najbrži i najpovoljniji način da unaprijedite izgled automobila.</p>
+<ul><li>Čuva fabričku boju i povećava cijenu pri kasnijoj prodaji</li><li>Nakon skidanja folije ostaje originalna, zaštićena boja</li><li>Troškovi su nekoliko puta niži od farbanja</li><li>Presvlačenje enterijera: osvježite ili transformišite unutrašnjost</li></ul></div>
+<div class="pane rv" id="zatamnjivanje"><small>02</small><h3>Zatamnjivanje stakala</h3><p>Profesionalno zatamnjivanje stakala svih vrsta vozila, sa garancijom.</p>
+<ul><li>Sertifikovane folije, moguće dobiti atest</li><li>100% UV zaštita i visok stepen toplotne zaštite</li><li>Hladnija kabina, zaštićena instrument-tabla i sjedišta</li><li>Garancija na folije</li></ul></div>
+</div>
+<div class="brands rv" aria-label="Folije koje koristimo"><span>3M</span><span>Avery</span><span>Hexis</span><span>Teckwrap</span><span>Oracal</span><span>KPMF</span><span>Mactac</span><span>Arlon</span><span>Skyfol</span></div>
+</div></section>
+
+<section class="alt" id="proces"><div class="wrap">
+<span class="tag rv">Proces</span><h2 class="big rv">Od upita do ključeva u ruci.</h2>
+<div class="steps">
+<div class="step rv"><h3>Konsultacije</h3><p>Biramo boju, finiš i obim posla. Dobijate jasnu ponudu.</p></div>
+<div class="step rv"><h3>Priprema</h3><p>Pranje, dekontaminacija i demontaža delova za čist rub.</p></div>
+<div class="step rv"><h3>Montaža</h3><p>Precizno oblepljivanje u kontrolisanim uslovima.</p></div>
+<div class="step rv"><h3>Kontrola i preuzimanje</h3><p>Pregled svakog ruba i uputstvo za održavanje folije.</p></div>
+</div></div></section>
+
+<section id="radovi"><div class="wrap">
+<span class="tag rv">Galerija radova</span><h2 class="big rv">Naši radovi.</h2>
+<div class="tabs rv" role="group" aria-label="Vrsta radova"><button class="chip" data-g="w" aria-pressed="true">Presvlačenje vozila</button><button class="chip" data-g="t" aria-pressed="false">Zatamnjivanje stakala</button></div>
+<div class="gal" id="gal">
+<figure class="rv" data-g="w"><img loading="lazy" src="dl/Audi-RS6-Matt-Aluminium-Blue-1.jpg" alt="Audi RS6, Matt Aluminium Blue"><figcaption>Audi RS6 · Matt Aluminium Blue</figcaption></figure>
+<figure class="rv" data-g="w"><img loading="lazy" src="dl/Audi-A6-Gloss-Passion-Red-1.jpg" alt="Audi A6, Gloss Passion Red"><figcaption>Audi A6 · Gloss Passion Red</figcaption></figure>
+<figure class="rv" data-g="w"><img loading="lazy" src="dl/Audi-TT-Gloss-Toxic-Green-1.jpg" alt="Audi TT, Gloss Toxic Green"><figcaption>Audi TT · Gloss Toxic Green</figcaption></figure>
+<figure class="rv" data-g="w"><img loading="lazy" src="dl/Bmw-850i-Gloss-Pearl-White-1.jpg" alt="BMW 850i, Gloss Pearl White"><figcaption>BMW 850i · Gloss Pearl White</figcaption></figure>
+<figure class="rv" data-g="w"><img loading="lazy" src="dl/Bmw-X5-G05-Satin-Black-1.jpg" alt="BMW X5 G05, Satin Black"><figcaption>BMW X5 G05 · Satin Black</figcaption></figure>
+<figure class="rv" data-g="w"><img loading="lazy" src="dl/Porsche-Cayen-coupe-S-Satin-Chrome-Energetic-Yellow-1.jpg" alt="Porsche Cayenne Coupe S, Satin Chrome Energetic Yellow"><figcaption>Porsche Cayenne Coupe S · Satin Chrome Energetic Yellow</figcaption></figure>
+<figure class="rv" data-g="t" hidden><img loading="lazy" src="dl/6.jpg" alt="Zatamnjeno zadnje staklo"><figcaption>Zatamnjivanje stakala</figcaption></figure>
+<figure class="rv" data-g="t" hidden><img loading="lazy" src="dl/8.jpg" alt="Zatamnjena stakla"><figcaption>Zatamnjivanje stakala</figcaption></figure>
+<figure class="rv" data-g="t" hidden><img loading="lazy" src="dl/10.jpg" alt="Zatamnjena stakla"><figcaption>Zatamnjivanje stakala</figcaption></figure>
+<figure class="rv" data-g="t" hidden><img loading="lazy" src="dl/12.jpg" alt="Zatamnjena stakla"><figcaption>Zatamnjivanje stakala</figcaption></figure>
+<figure class="rv" data-g="t" hidden><img loading="lazy" src="dl/AUDI_12.jpg" alt="Audi sa zatamnjenim zadnjim staklom"><figcaption>Zatamnjivanje stakala</figcaption></figure>
+<figure class="rv" data-g="t" hidden><img loading="lazy" src="dl/BMW_11.jpg" alt="BMW sa zatamnjenim staklima"><figcaption>Zatamnjivanje stakala</figcaption></figure>
+</div></div></section>
+
+<section class="alt" id="kontakt"><div class="wrap info rv">
+<span class="tag">Kontakt</span><h2 class="big">Razgovarajmo o vašem autu.</h2>
+<p><strong>Telefon:</strong> <a href="tel:+38766927279">+387 66 927 279</a></p>
+<p><strong>Email:</strong> <a href="mailto:dlautostyling@gmail.com">dlautostyling@gmail.com</a></p>
+<p><strong>Adresa:</strong> Rudine b.b., Banja Luka, Republika Srpska, BiH</p>
+<p><strong>Radno vrijeme:</strong> Pon–Pet 09:00–17:00 · Sub 09:00–15:00</p>
+<p><a href="https://www.facebook.com/dlautostyling/">Facebook</a> &nbsp;·&nbsp; <a href="https://www.instagram.com/dlautostyling/">Instagram</a></p>
+</div></section>
+
+<footer><div class="wrap">© 2026 DL autostyling · Rudine b.b., Banja Luka</div></footer>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {Reflector} from 'three/addons/objects/Reflector.js';
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MODELS=[
+ {n:'Škoda Kodiaq',f:'mine/hq_2022_skoda_kodiaq_tsi_330.glb',paint:['carpaint_1'],chrome:['chrome','metal'],cut:[['metal',-2.5,-2.0,.82,.91,-.58,-.34]]},
+ {n:'Škoda Superb',f:'mine/hq_skoda_superb_2024.glb',paint:['e_Carpaint_PebbleSilver.003'],chrome:['E_Chrome.011','e_chrome_Unique_Dark.018','e_chrome_Unique_Dark.019']},
+ {n:'Audi RS7',f:'mine/hq_audi_rs_7_c8.glb',paint:['remap_body'],chrome:['Matte__FF666','Matte__FF666.000'],drop:['material_0']}];
+const COLORS=[['Crveni sjaj','#d4151f'],['Nardo siva','#7d8086'],['Acid lime','#c8f032'],['Kobalt plava','#1b52ee'],['Mat crna','#141416'],['Narandžasta','#ff6a13'],['Bela biser','#e8e8e2'],['Ljubičasta','#7a3cff']];
+const FINISH=[['Sjaj',{r:.28,c:1,cr:.03,m:.1}],['Saten',{r:.5,c:.35,cr:.25,m:.3}],['Mat',{r:.85,c:0,cr:.5,m:.05}],['Metalik',{r:.4,c:1,cr:.04,m:.75}]];
+
+const cv=document.getElementById('gl');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+const MOB=innerWidth<700;R.setPixelRatio(Math.min(devicePixelRatio,MOB?1.5:2));
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+const scene=new THREE.Scene();
+// studio lighting: big soft boxes give long, clean highlights on the paint
+function studio(){const s=new THREE.Scene();s.background=new THREE.Color(0x0c0c0e);
+ const box=(w,h,d,x,y,z,i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i,i)}));m.position.set(x,y,z);s.add(m)};
+ box(16,.3,6,0,7,0,6);box(.3,3.2,14,-9,3,0,4);box(.3,3.2,14,9,3,0,4);box(12,2.2,.3,0,3,-9,2.5);box(12,2.2,.3,0,3,9,1.5);
+ box(40,.2,40,0,-1,0,.25);return s}
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(studio(),0.015).texture;
+const key=new THREE.DirectionalLight(0xffffff,.5);key.position.set(-4,5,-3);scene.add(key);
+const cam=new THREE.PerspectiveCamera(36,1,.1,100);
+
+// soft contact shadow
+const sc=document.createElement('canvas');sc.width=sc.height=128;
+{const x=sc.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(0,0,0,.85)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
+const shadow=new THREE.Mesh(new THREE.PlaneGeometry(7.2,3.4),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false}));
+shadow.rotation.x=-Math.PI/2;shadow.position.y=.01;scene.add(shadow);
+// floor: half-resolution mirror, fading out away from the car
+const dpr=Math.min(devicePixelRatio,MOB?1.5:2)*(MOB?.7:1);
+const floor=new Reflector(new THREE.PlaneGeometry(18,18),{textureWidth:Math.round(innerWidth*dpr*.5),textureHeight:Math.round(innerHeight*dpr*.5),clipBias:.003,color:0xa0a0a0,shader:{name:'Floor',
+ uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null}},
+ vertexShader:'uniform mat4 textureMatrix;varying vec4 vUv;varying vec2 vP;void main(){vUv=textureMatrix*vec4(position,1.0);vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+ fragmentShader:'uniform vec3 color;uniform sampler2D tDiffuse;varying vec4 vUv;varying vec2 vP;void main(){vec4 b=texture2DProj(tDiffuse,vUv);float f=1.0-smoothstep(0.4,4.6,length(vP));gl_FragColor=vec4(b.rgb*color*.4,f*.9);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}});
+floor.rotation.x=-Math.PI/2;floor.material.transparent=true;floor.renderOrder=-1;scene.add(floor);
+
+const rig=new THREE.Group();scene.add(rig);   // holds current car
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const cache={};let cur=null,curIdx=-1,leaving=[],enter=1;
+const WHITE='#e8e8e2',GL=/glass|steklo|windshield|window/i,GX=/red|blink|light|lens|lamp|reflector|aqua|mirror/i;
+// start: white Kodiaq with chrome delete; scrolling toward the picker wraps it in COLORS[0]
+let wrap={color:COLORS[0][1],fin:0,cd:true},prevHex=WHITE,prog=0,touched=false,anim=null;   // color null = original
+
+function normalize(gltf){
+ const m=gltf.scene,g=new THREE.Group();g.add(m);
+ let b=new THREE.Box3().setFromObject(m),s=b.getSize(new THREE.Vector3());
+ if(s.z>s.x){m.rotation.y=Math.PI/2;m.updateMatrixWorld(true);b.setFromObject(m);s=b.getSize(new THREE.Vector3())}
+ m.scale.setScalar(4.7/s.x);m.updateMatrixWorld(true);b.setFromObject(m);const c=b.getCenter(new THREE.Vector3());
+ m.position.x-=c.x;m.position.z-=c.z;m.position.y-=b.min.y;return g}
+
+// foil application: a loose film sheet hovers just ahead of a diagonal squeegee line, with wrinkles, and gets pressed onto the paint
+const EDGE='cp.x+0.35*cp.y+0.1*sin(cp.z*7.0)';
+function foil(m,U){
+ m.onBeforeCompile=sh=>{
+  sh.uniforms.uProg=U.prog;sh.uniforms.uInv=U.inv;sh.uniforms.uFrom=m.userData.uFrom;
+  sh.vertexShader=sh.vertexShader.replace('void main() {','uniform mat4 uInv;uniform float uProg;varying vec3 vCP;\nvoid main() {').replace('#include <begin_vertex>',`#include <begin_vertex>
+   vec4 cp=uInv*modelMatrix*vec4(transformed,1.0);vCP=cp.xyz;
+   float dd=${EDGE}-mix(-3.6,4.6,uProg);
+   float tt=clamp(dd/0.7,0.0,1.0);
+   float sheet=step(0.0,dd)*step(dd,0.7);
+   transformed+=normalize(objectNormal)*sheet*(sin(3.14159*tt)*0.028+0.005*sin(cp.z*38.0+cp.y*24.0)*sin(3.14159*tt));`);
+  sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float uProg;uniform vec3 uFrom;varying vec3 vCP;\nvoid main() {').replace('#include <color_fragment>',`#include <color_fragment>
+   vec3 cp=vCP;
+   float dd=${EDGE}-mix(-3.6,4.6,uProg);
+   float sheet=step(0.0,dd)*step(dd,0.7);
+   float pressed=1.0-step(0.0,dd);
+   vec3 nc=diffuseColor.rgb;
+   vec3 col=mix(uFrom,nc,pressed);
+   col=mix(col,nc*(1.0+0.18*sin(cp.z*38.0+cp.y*24.0)),sheet*0.72);
+   col+=vec3(0.5*exp(-dd*dd*450.0)+0.4*exp(-(dd-0.7)*(dd-0.7)*800.0)*sheet+0.1*pressed*exp(dd*6.0));
+   diffuseColor.rgb=col;`)};
+ m.customProgramCacheKey=()=>'foil2'}
+
+async function get(i){
+ if(cache[i])return cache[i];
+ const gl=await loader.loadAsync(MODELS[i].f),mats=[],drop=[],V=THREE.Vector3;
+ // drop stray bits far from the body (some models ship loose parts that blow up the bounding box)
+ gl.scene.updateMatrixWorld(true);
+ const B=new THREE.Box3();gl.scene.traverse(o=>{if(o.isMesh&&MODELS[i].paint.includes(o.material.name))B.expandByObject(o)});
+ if(!B.isEmpty())B.expandByVector(B.getSize(new V).multiplyScalar(.25));
+ gl.scene.traverse(o=>{if(o.isLine||o.isPoints||(o.isMesh&&(MODELS[i].drop?.includes(o.material.name)||(!B.isEmpty()&&!B.containsPoint(new THREE.Box3().setFromObject(o).getCenter(new V))))))drop.push(o)});
+ drop.forEach(o=>o.removeFromParent());
+ const g=normalize(gl);
+ // cut away small decals (box in car coordinates: x length, y up, z width)
+ g.updateMatrixWorld(true);
+ {const inv=new THREE.Matrix4().copy(g.matrixWorld).invert();
+  (MODELS[i].cut||[]).forEach(([mn,x0,x1,y0,y1,z0,z1])=>g.traverse(o=>{
+   if(!o.isMesh||o.material.name!==mn||!o.geometry.index)return;
+   const M=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),P=o.geometry.attributes.position,ix=o.geometry.index,keep=[],v=new V,c=new V;
+   for(let k=0;k<ix.count;k+=3){c.set(0,0,0);for(let j=0;j<3;j++){v.fromBufferAttribute(P,ix.getX(k+j)).applyMatrix4(M);c.add(v)}c.multiplyScalar(1/3);
+    if(!(c.x>x0&&c.x<x1&&c.y>y0&&c.y<y1&&c.z>z0&&c.z<z1))keep.push(ix.getX(k),ix.getX(k+1),ix.getX(k+2))}
+   o.geometry.setIndex(keep)}))}
+ const up=new Map(),cm=[],gm=[],U={prog:{value:0},inv:{value:new THREE.Matrix4()}};
+ const grab=(m,list)=>{let n=up.get(m);if(!n){if(m.isMeshPhysicalMaterial)n=m;else{n=new THREE.MeshPhysicalMaterial();THREE.MeshStandardMaterial.prototype.copy.call(n,m)}n.name=m.name;n.userData.o={c:n.color.clone(),r:n.roughness,m:n.metalness,cc:n.clearcoat,ccr:n.clearcoatRoughness,map:n.map};up.set(m,n);list.push(n)}return n};
+ g.traverse(o=>{if(!o.isMesh||Array.isArray(o.material))return;const nm=o.material.name;
+  if(MODELS[i].paint.includes(nm))o.material=grab(o.material,mats);
+  else if(MODELS[i].chrome?.includes(nm))o.material=grab(o.material,cm);
+  else if(GL.test(nm)&&!GX.test(nm))o.material=grab(o.material,gm)});
+ mats.forEach(m=>{m.userData.uFrom={value:new THREE.Color()};foil(m,U)});
+ // glossy tinted glass that reflects the studio
+ gm.forEach(m=>{m.color.multiplyScalar(.45);m.metalness=.2;m.roughness=.03;m.clearcoat=1;m.clearcoatRoughness=0;m.envMapIntensity=2.4;m.transparent=true;m.opacity=Math.max(m.opacity,.5)});
+ return cache[i]={g,mats,cm,U}}
+
+function paint(){
+ if(!cur)return;
+ const pv=prevHex?new THREE.Color(prevHex):null;
+ cur.mats.forEach(m=>{const o=m.userData.o;
+  if(!wrap.color){m.color.copy(o.c);m.roughness=o.r;m.metalness=o.m;m.clearcoat=o.cc;m.clearcoatRoughness=o.ccr;m.map=o.map}
+  else{const f=FINISH[wrap.fin][1];m.map=null;m.color.set(wrap.color);m.roughness=f.r;m.metalness=f.m;m.clearcoat=f.c;m.clearcoatRoughness=f.cr}
+  m.userData.uFrom.value.copy(pv||o.c);m.needsUpdate=true});
+ cur.cm.forEach(m=>{const o=m.userData.o;
+  if(wrap.cd){m.map=null;m.color.set(0x050506);m.metalness=0;m.roughness=.4;m.clearcoat=.25;m.clearcoatRoughness=.2}
+  else{m.color.copy(o.c);m.metalness=o.m;m.roughness=o.r;m.clearcoat=o.cc;m.clearcoatRoughness=o.ccr;m.map=o.map}
+  m.needsUpdate=true})}
+
+async function show(i){
+ if(i===curIdx)return;curIdx=i;
+ const c=await get(i);if(i!==curIdx)return;
+ if(cur)leaving.push(cur);
+ cur=c;rig.add(c.g);c.g.position.x=6;enter=0;paint()}
+
+// UI
+const $=id=>document.getElementById(id),press=(box,k)=>[...box.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
+const mb=$('models'),sb=$('sws'),fb=$('fins');
+function setColor(hex,idx,label){prevHex=wrap.color;wrap.color=hex;touched=true;prog=0;anim={t:0};press(sb,idx);$('cname').textContent=label;paint()}
+MODELS.forEach((m,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=m.n;b.onclick=()=>{press(mb,i);show(i)};mb.append(b)});
+{const b=document.createElement('button');b.className='sw orig';b.setAttribute('aria-label','Originalna boja');b.onclick=()=>setColor(null,0,'Originalna boja');sb.append(b)}
+COLORS.forEach((c,i)=>{const b=document.createElement('button');b.className='sw';b.style.setProperty('--c',c[1]);b.setAttribute('aria-label',c[0]);b.onclick=()=>setColor(c[1],i+1,c[0]);sb.append(b)});
+FINISH.forEach((f,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=f[0];b.onclick=()=>{wrap.fin=i;press(fb,i);paint()};fb.append(b)});
+{const b=document.createElement('button');b.className='chip cd';b.textContent='Chrome delete';b.setAttribute('aria-pressed',String(wrap.cd));b.onclick=()=>{wrap.cd=!wrap.cd;b.setAttribute('aria-pressed',wrap.cd);paint()};fb.parentElement.append(b)}
+press(mb,0);press(sb,1);press(fb,0);$('cname').textContent=COLORS[0][0];
+
+// camera path: [t, angle, radius, height, lookY]
+const K=[[0,.55,9.4,1.5,.55],[.16,1.57,6.6,1.0,.6],[.34,2.6,6.2,1.4,.6],[.52,3.7,3.7,.9,.6],[.7,5.1,7.2,2.6,.4],[1,6.83,7.6,1.5,.55]];
+const sm=x=>x*x*(3-2*x);
+function path(t){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;
+ const a=K[i],b=K[i+1],u=sm(Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0]))));
+ return a.map((v,j)=>v+(b[j]-v)*u)}
+
+// beats: id, center, half-width
+const BEATS=[['b0',0,.09],['b1',.16,.07],['b2',.34,.07],['b3',.52,.07],['b4',.7,.07]].map(([id,c,w])=>[$(id),c,w]);
+const stage=$('stage');let tt=0,tg=0,yaw=0,idle=0,drag=false,lx=0;
+function onScroll(){tg=Math.min(1,Math.max(0,scrollY/(stage.offsetHeight-innerHeight)));$('hint').style.opacity=scrollY<80?1:0}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+cv.style.touchAction='pan-y';
+addEventListener('pointerdown',e=>{if(tg>.97&&e.target.closest('#cfg')&&!e.target.closest('.panel')){drag=true;lx=e.clientX}});
+addEventListener('pointermove',e=>{if(drag){yaw+=(e.clientX-lx)*.008;lx=e.clientX}});
+addEventListener('pointerup',()=>drag=false);
+
+function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+
+let last=performance.now();
+function frame(now){
+ requestAnimationFrame(frame);
+ const dt=Math.min(.05,(now-last)/1e3);last=now;
+ const vis=scrollY<stage.offsetHeight+innerHeight*1.05;
+ cv.style.visibility=vis?'visible':'hidden';if(!vis)return;
+ tt+=(tg-tt)*(reduce?1:1-Math.pow(.0005,dt));
+ const p=path(tt),wide=innerWidth>900;
+ const ox=wide?-2.1*sm(Math.max(0,1-tt/.14)):0;
+ // portrait screens: pull the camera back so the whole car fits, and park the car in the free half of the screen
+ const asp=innerWidth/innerHeight,k=Math.min(2.7,Math.max(1,1.18/asp));
+ const hero=sm(Math.max(0,1-tt/.14)),fin=sm(Math.min(1,Math.max(0,(tt-.88)/.1)));
+ const oy=wide?0:k*(-.55+1.75*hero-.02*fin);
+ cam.position.set(Math.sin(p[1])*p[2]*k+ox,p[3]*(1+(k-1)*.5),Math.cos(p[1])*p[2]*k);
+ cam.lookAt(ox,p[4]+oy,0);
+ BEATS.forEach(([el,c,w])=>{const d=Math.abs(tt-c),o=Math.max(0,Math.min(1,(w-d)/(w*.45)));el.style.opacity=o;el.style.transform=`translateY(${(1-o)*30}px)`;el.style.pointerEvents=o>.5?'auto':'none'});
+ if(tt>.97&&!drag&&!reduce)yaw+=dt*.12;
+ rig.rotation.y=yaw;
+ if(!touched)prog=reduce?(tt>.5?1:0):Math.min(1,Math.max(0,(tt-.08)/.82));
+ else if(anim){anim.t+=dt/2.2;prog=sm(Math.min(1,anim.t));if(anim.t>=1){anim=null;prevHex=wrap.color}}
+ enter=Math.min(1,enter+dt*1.6);
+ if(cur)cur.g.position.x=6*Math.pow(1-enter,3);
+ leaving=leaving.filter(c=>{c.g.position.x-=dt*14;if(c.g.position.x<-9){rig.remove(c.g);return false}return true});
+ [cur,...leaving].forEach((c,k)=>{if(!c)return;c.g.updateWorldMatrix(true,false);c.U.inv.value.copy(c.g.matrixWorld).invert();c.U.prog.value=k?1:prog});
+ R.render(scene,cam)}
+requestAnimationFrame(frame);
+
+show(0).then(()=>{const l=$('load');l.style.opacity=0;setTimeout(()=>l.remove(),900)}).catch(e=>{$('load').textContent='3D model nije učitan'; console.error(e)});
+// preload the rest quietly
+setTimeout(()=>MODELS.forEach((_,i)=>get(i).catch(()=>{})),2500);
+
+document.querySelectorAll('.tabs .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('#gal figure').forEach(f=>f.hidden=f.dataset.g!==b.dataset.g)});
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+'ms';io.observe(el)});
+</script>
+</body>
+</html>
