@@ -354,7 +354,7 @@ function frame(now){
  requestAnimationFrame(frame);
  const dt=Math.min(.05,(now-last)/1e3);last=now;
  const vis=scrollY<stage.offsetHeight+innerHeight*1.05;
- cv.style.visibility=vis?'visible':'hidden';if(!vis)return;
+ cv.style.visibility=vis?'visible':'hidden';if(!vis){tt=tg;BEATS.forEach(([el])=>{el.style.opacity=0;el.style.pointerEvents='none'});return}
  tt+=(tg-tt)*(reduce?1:1-Math.pow(.0005,dt));
  const p=path(tt),wide=innerWidth>900;
  const ox=wide?-2.1*sm(Math.max(0,1-tt/.14)):0;
